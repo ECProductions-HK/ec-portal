@@ -8,6 +8,12 @@
     <style>
         .qty-row { display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #e9ecef; }
         .qty-select { padding: 6px 10px; font-size: 15px; border-radius: 6px; border: 1px solid #ccc; background: white; }
+        .pay-box { background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+        .pay-box h4 { margin: 0 0 10px 0; font-size: 15px; color: #1b5e20; }
+        .pay-box ol { margin: 0; padding-left: 20px; font-size: 13px; color: #333; line-height: 1.55; }
+        .pay-box .amount-line { font-size: 16px; font-weight: bold; color: #c62828; margin: 8px 0; }
+        .pay-box a { color: #1565c0; word-break: break-all; }
+        .pay-placeholder { color: #888; font-style: italic; }
     </style>
 </head>
 <body>
@@ -58,7 +64,6 @@
             <div style="background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px;">
                 <h3 style="margin-top: 0; font-size: 16px; color: #2c3e50;">聯絡與付款</h3>
                 
-                <!-- 🌟 智慧隱藏/顯示：只有群組相片才會要求填寫學生姓名 -->
                 {% if is_group %}
                 <div style="margin-bottom: 12px; background: #fff3cd; padding: 10px; border-radius: 8px; border: 1px solid #ffe69c;">
                     <label style="display: block; font-size: 14px; margin-bottom: 6px; font-weight: bold; color: #856404;">為方便學校派發，請填寫學生姓名：</label>
@@ -70,6 +75,38 @@
                     <label style="display: block; font-size: 14px; margin-bottom: 6px; font-weight: bold;">WhatsApp 聯絡電話：</label>
                     <input type="text" name="contact_phone" required placeholder="例如: 91234567" style="width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
                 </div>
+
+                <!-- PayMe / FPS 付款說明（請先付款再上傳收據） -->
+                <div class="pay-box">
+                    <h4>💳 付款方法（請先完成轉帳）</h4>
+                    <div class="amount-line">應付金額：<span id="pay-amount">$0</span> HKD</div>
+                    <ol>
+                        <li>
+                            <strong>PayMe：</strong>
+                            {% if payme_link %}
+                            請開啟連結付款：
+                            <a href="{{ payme_link }}" target="_blank" rel="noopener">{{ payme_link }}</a>
+                            {% elif payme_note %}
+                            {{ payme_note }}
+                            {% else %}
+                            <span class="pay-placeholder">（創辦人請在環境變數設定 PAYME_LINK 或 PAYME_NOTE）</span>
+                            {% endif %}
+                        </li>
+                        <li>
+                            <strong>轉數快 FPS：</strong>
+                            {% if fps_account_id %}
+                            戶口識別碼：<strong>{{ fps_account_id }}</strong>
+                            {% if fps_account_name %}（{{ fps_account_name }}）{% endif %}
+                            {% else %}
+                            <span class="pay-placeholder">（創辦人請在環境變數設定 FPS_ACCOUNT_ID）</span>
+                            {% endif %}
+                        </li>
+                        <li>付款備註請填寫學生姓名／班別，方便核對。</li>
+                        <li>完成後請於下方上傳轉帳收據截圖，並提交訂單。</li>
+                        <li>如有問題，WhatsApp：<a href="https://wa.me/{{ ops_whatsapp }}">{{ ops_whatsapp }}</a></li>
+                    </ol>
+                </div>
+
                 <div>
                     <label style="display: block; font-size: 14px; margin-bottom: 6px; font-weight: bold;">上傳轉帳收據截圖：</label>
                     <input type="file" name="receipt" required accept="image/*" style="width: 100%; padding: 6px 0;">
@@ -113,6 +150,8 @@
             });
 
             document.getElementById('grand-total').innerText = '$' + total;
+            const payAmt = document.getElementById('pay-amount');
+            if (payAmt) payAmt.innerText = '$' + total;
             
             const submitBtn = document.getElementById('submit-btn');
             submitBtn.disabled = (total === 0);
