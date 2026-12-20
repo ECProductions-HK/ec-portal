@@ -53,7 +53,20 @@ PAYME_NOTE = os.environ.get("PAYME_NOTE", "").strip()
 FPS_ACCOUNT_ID = os.environ.get("FPS_ACCOUNT_ID", "").strip()
 FPS_ACCOUNT_NAME = os.environ.get("FPS_ACCOUNT_NAME", "").strip()
 
-app = FastAPI(title="EC Productions Parent Portal")
+app = FastAPI(
+    title="EC Productions Parent Portal",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
+
+
+@app.middleware("http")
+async def add_noindex_header(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 templates.env.cache = None
 
